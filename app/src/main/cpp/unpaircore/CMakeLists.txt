@@ -1,22 +1,18 @@
-cmake_minimum_required(VERSION 3.22)
-project(pairipcore LANGUAGES CXX)
+cmake_minimum_required(VERSION 3.22.1)
 
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
+project(pairipcore)
 
-file(GLOB_RECURSE UNPAIRCORE_SRC CONFIGURE_DEPENDS "src/*.cpp")
 
-add_library(pairipcore SHARED ${UNPAIRCORE_SRC})
-
-target_include_directories(pairipcore
-        PRIVATE
-        src
-        ${CMAKE_SOURCE_DIR}/preloader/src
+add_library(pairipcore SHARED
+        src/library.cpp
+        src/armhook.c
+        src/inlinehook.c
+        src/mem.c
+        src/memscan.c
+        src/proc.c
 )
 
 target_link_libraries(pairipcore
-        PRIVATE
         android
         log
-        preloader
 )

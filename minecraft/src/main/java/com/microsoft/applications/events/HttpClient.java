@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.net.ConnectivityManager;
 import android.os.Build;
 import android.provider.Settings;
@@ -48,7 +49,8 @@ public class HttpClient {
 
     public native void setDeviceInfo(String str, String str2, String str3);
 
-    public native void setSystemInfo(String str, String str2, String str3, String str4, String str5, String str6);
+    public native void setSystemInfo(String appId, String appVersion, String language,
+            String osVersion, String osBuild, String timeZone, String deviceClass);
 
     static class FutureShim extends FutureTask<Boolean> {
         FutureShim(Request request) {
@@ -120,7 +122,9 @@ public class HttpClient {
             str3 = "GECOS III";
         }
         String str4 = str3;
-        setSystemInfo(String.format("A:%s", packageName), str2, languageTag, str4, String.format("%s %s", str4, Build.VERSION.INCREMENTAL), timeZone);
+        String deviceClass = context.getResources().getConfiguration()
+                .isLayoutSizeAtLeast(Configuration.SCREENLAYOUT_SIZE_LARGE) ? "Android.PC" : "Android.Phone";
+        setSystemInfo(String.format("A:%s", packageName), str2, languageTag, str4, String.format("%s %s", str4, Build.VERSION.INCREMENTAL), timeZone, deviceClass);
     }
 
     private String calculateID(Context context) {

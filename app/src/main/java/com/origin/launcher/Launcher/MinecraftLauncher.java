@@ -117,7 +117,7 @@ public class MinecraftLauncher {
                     sourceIntent.putExtra("DISABLE_SPLASH_SCREEN", true);
                 }
 
-                sourceIntent.setClass(context, MinecraftActivity.class);
+                sourceIntent.setClass(context, gameManager.usesRuntimeBootstrap() ? ModernMinecraftActivity.class : MinecraftActivity.class);
                 ApplicationInfo mcInfo = version.isInstalled ?
                         gameManager.getPackageContext().getApplicationInfo() :
                         createFakeApplicationInfo(version, MC_PACKAGE_NAME);
@@ -126,49 +126,55 @@ public class MinecraftLauncher {
                     sourceIntent.putExtra("MC_SPLIT_SRC", new ArrayList<>(Arrays.asList(mcInfo.splitSourceDirs)));
                 }
                 sourceIntent.putExtra("MODS_ENABLED", modsEnabled);
+                sourceIntent.putExtra("GAME_VERSION", version);
                 sourceIntent.putExtra("MINECRAFT_VERSION", version.versionCode);
                 sourceIntent.putExtra("MINECRAFT_VERSION_DIR", version.directoryName);
-                if (shouldLoadHttpClient(version)) {
-                    gameManager.loadLibrary("c++_shared");
-                    if (gameManager.loadLibrary("HttpClient.Android")) {
-                        Log.d(TAG, "Loaded Minecraft's libHttpClient.Android.so");
-                    } else {
-                        Log.w(TAG, "HttpClient.Android not found in extracted libs");
-                    }
-                }
-
-                if (shouldLoadMaesdk(version)) {
-                    java.util.Set<String> excludeLibs = new java.util.HashSet<>();
-                    if (shouldLoadHttpClient(version)) {
-                        excludeLibs.add("c++_shared");
-                        excludeLibs.add("HttpClient.Android");
-                    }
-if (!shouldLoadPlayFab(version)) {
-                        excludeLibs.add("PlayFabMultiplayer");
-                    }
-                    gameManager.loadAllLibraries(excludeLibs);
-                } else {
-                    if (!shouldLoadHttpClient(version)) {
-                        gameManager.loadLibrary("c++_shared");
-                    }
-                    gameManager.loadLibrary("fmod");
-                    gameManager.loadLibrary("MediaDecoders_Android");
-                    gameManager.loadLibrary("minecraftpe");
-                    gameManager.loadLibrary("mtbinloader2");
+                if (!gameManager.usesRuntimeBootstrap()) {
+                    loadLegacyLibraries(version);
                 }
 
                 activity.runOnUiThread(() -> {
                     dismissLoading();
                     activity.startActivity(sourceIntent);
                 });
-            } catch (Exception e) {
-                Log.e(TAG, "Failed to launch Minecraft activity: " + e.getMessage(), e);
+            } catch (Exception | LinkageError e) {
+                Log.e(TAG, "Failed to launch Minecraft activity", e);
                 activity.runOnUiThread(() -> {
                     dismissLoading();
-                    Toast.makeText(context, "Failed to launch: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    showLaunchErrorOnUi(e.getMessage());
                 });
             }
         }).start();
+    }
+
+    private void loadLegacyLibraries(GameVersion version) {
+        if (shouldLoadHttpClient(version)) {
+            gameManager.loadLibrary("c++_shared");
+            if (gameManager.loadLibrary("HttpClient.Android")) {
+                Log.d(TAG, "Loaded Minecraft's libHttpClient.Android.so");
+            } else {
+                Log.w(TAG, "HttpClient.Android not found in extracted libs");
+            }
+        }
+
+        if (shouldLoadMaesdk(version)) {
+            java.util.Set<String> excludeLibs = new java.util.HashSet<>();
+            if (shouldLoadHttpClient(version)) {
+                excludeLibs.add("c++_shared");
+                excludeLibs.add("HttpClient.Android");
+            }
+            if (!shouldLoadPlayFab(version)) {
+                excludeLibs.add("PlayFabMultiplayer");
+            }
+            gameManager.loadAllLibraries(excludeLibs);
+        } else {
+            if (!shouldLoadHttpClient(version)) {
+                gameManager.loadLibrary("c++_shared");
+            }
+            gameManager.loadLibrary("fmod");
+            gameManager.loadLibrary("MediaDecoders_Android");
+            gameManager.loadLibrary("minecraftpe");
+        }
     }
 
     private boolean shouldLoadMaesdk(GameVersion version) {

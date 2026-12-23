@@ -1,0 +1,284 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2,
+						4,
+						5,
+						6
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-RelWithDebInfo-f5ebdc15457944623624.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.6.0"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						5,
+						6
+					]
+				},
+				{
+					"build" : "unpaircore",
+					"jsonFile" : "directory-unpaircore-RelWithDebInfo-ec588a265389871f36fc.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.22.1"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 1,
+					"source" : "unpaircore",
+					"targetIndexes" : 
+					[
+						3
+					]
+				},
+				{
+					"build" : "Preloader",
+					"childIndexes" : 
+					[
+						3
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-Preloader-RelWithDebInfo-2889499c1bc8945b29bf.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.22"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 2,
+					"source" : "Preloader",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "_deps/nlohmann_json-build",
+					"jsonFile" : "directory-_deps.nlohmann_json-build-RelWithDebInfo-ab7bb7582544f936e9eb.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.1"
+					},
+					"parentIndex" : 2,
+					"projectIndex" : 3,
+					"source" : "/Users/user/StudioProjects/Xelo-Client/app/.cxx/Debug/1y57681b/arm64-v8a/_deps/nlohmann_json-src"
+				},
+				{
+					"build" : "XeloOverlay",
+					"jsonFile" : "directory-XeloOverlay-RelWithDebInfo-e7955083110f0d6ec8a2.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.22"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 4,
+					"source" : "XeloOverlay",
+					"targetIndexes" : 
+					[
+						1
+					]
+				},
+				{
+					"build" : "libHttpClient/Build/libHttpClient.Android",
+					"jsonFile" : "directory-libHttpClient.Build.libHttpClient.Android-RelWithDebInfo-f60e1b43e5162b961d69.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.6"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 5,
+					"source" : "libHttpClient/Build/libHttpClient.Android",
+					"targetIndexes" : 
+					[
+						2
+					]
+				},
+				{
+					"build" : "xelo_motion_blur",
+					"jsonFile" : "directory-xelo_motion_blur-RelWithDebInfo-0d94376f9b88ff2675a8.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.18"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 6,
+					"source" : "xelo_motion_blur",
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"name" : "RelWithDebInfo",
+			"projects" : 
+			[
+				{
+					"childIndexes" : 
+					[
+						1,
+						2,
+						4,
+						5,
+						6
+					],
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "xelo",
+					"targetIndexes" : 
+					[
+						5,
+						6
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						1
+					],
+					"name" : "pairipcore",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						3
+					]
+				},
+				{
+					"childIndexes" : 
+					[
+						3
+					],
+					"directoryIndexes" : 
+					[
+						2
+					],
+					"name" : "preloader",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						3
+					],
+					"name" : "nlohmann_json",
+					"parentIndex" : 2
+				},
+				{
+					"directoryIndexes" : 
+					[
+						4
+					],
+					"name" : "XeloOverlay",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						1
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						5
+					],
+					"name" : "libHttpClient.Android",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						2
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						6
+					],
+					"name" : "MotionBlur",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						0
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 6,
+					"id" : "MotionBlur::@03ded7b6ba62e058d195",
+					"jsonFile" : "target-MotionBlur-RelWithDebInfo-9d7d3736c58fe6eabeb9.json",
+					"name" : "MotionBlur",
+					"projectIndex" : 6
+				},
+				{
+					"directoryIndex" : 4,
+					"id" : "XeloOverlay::@928d7172cce4db7a6a7f",
+					"jsonFile" : "target-XeloOverlay-RelWithDebInfo-6f2f2ba85e944bd17d00.json",
+					"name" : "XeloOverlay",
+					"projectIndex" : 4
+				},
+				{
+					"directoryIndex" : 5,
+					"id" : "libHttpClient.Android::@a02a8bed6e2ea112b4ae",
+					"jsonFile" : "target-libHttpClient.Android-RelWithDebInfo-9ef894c22905ab4c8bc3.json",
+					"name" : "libHttpClient.Android",
+					"projectIndex" : 5
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "pairipcore::@c86d46a5f17e1d572a68",
+					"jsonFile" : "target-pairipcore-RelWithDebInfo-e855f36d9b3d05faba0e.json",
+					"name" : "pairipcore",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "preloader::@cc314b2f9bd24fbcd9ae",
+					"jsonFile" : "target-preloader-RelWithDebInfo-81bbfceeb47e15abdeb4.json",
+					"name" : "preloader",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "runtimebootstrap::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-runtimebootstrap-RelWithDebInfo-52541d6650295207cbf8.json",
+					"name" : "runtimebootstrap",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "xelo_worldedit::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-xelo_worldedit-RelWithDebInfo-cd58b9a29d58f273c3c6.json",
+					"name" : "xelo_worldedit",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/Users/user/StudioProjects/Xelo-Client/app/.cxx/Debug/1y57681b/arm64-v8a",
+		"source" : "/Users/user/StudioProjects/Xelo-Client/app/src/main/cpp"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

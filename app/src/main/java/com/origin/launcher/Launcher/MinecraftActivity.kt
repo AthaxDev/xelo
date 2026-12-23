@@ -13,7 +13,7 @@ import com.origin.launcher.versions.GameVersion
 import com.origin.launcher.utils.FeatureSettings
 import java.io.File
 
-class MinecraftActivity : MainActivity() {
+open class MinecraftActivity : MainActivity() {
 
     private lateinit var gameManager: GamePackageManager
     private var overlayManager: InbuiltOverlayManager? = null
@@ -26,7 +26,7 @@ class MinecraftActivity : MainActivity() {
             val isInstalled = intent.getBooleanExtra("IS_INSTALLED", false)
             val isIsolated = FeatureSettings.getInstance().isVersionIsolationEnabled()
 
-            val version = if (isIsolated && !versionDir.isNullOrEmpty()) {
+            val version = intent.getParcelableExtra<GameVersion>("GAME_VERSION") ?: if (isIsolated && !versionDir.isNullOrEmpty()) {
                 GameVersion(
                     versionDirName,
                     versionCode,
@@ -52,13 +52,20 @@ class MinecraftActivity : MainActivity() {
 
             gameManager = GamePackageManager.getInstance(applicationContext, version)
 
+            if (gameManager.usesRuntimeBootstrap()) {
+                com.google.android.gms.games.PlayGamesSdk.initialize(applicationContext)
+                gameManager.loadModernRuntime()
+            } else {
+                gameManager.loadLibrary("c++_shared")
+            }
+
             try {
                 System.loadLibrary("preloader")
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to load preloader: ${e.message}")
             }
 
-            if (!gameManager.loadLibrary("minecraftpe")) {
+            if (!gameManager.usesRuntimeBootstrap() && !gameManager.loadLibrary("minecraftpe")) {
                 throw RuntimeException("Failed to load libminecraftpe.so")
             }
         } catch (e: Exception) {
@@ -71,6 +78,7 @@ class MinecraftActivity : MainActivity() {
     }
 
     private fun startInbuiltModServices() {
+        com.origin.launcher.manager.ThemeManager.getInstance(this)
         overlayManager = InbuiltOverlayManager(this)
         overlayManager?.showEnabledOverlays()
     }
@@ -88,11 +96,15 @@ class MinecraftActivity : MainActivity() {
         super.onResume()
         MinecraftActivityState.onResumed()
 
-        if (overlayManager == null) {
-            startInbuiltModServices()
+        window.decorView.post {
+            if (!isFinishing && !isDestroyed && overlayManager == null) {
+                startInbuiltModServices()
+            }
         }
     }
     
+    override fun usesModernGameRuntime() = ::gameManager.isInitialized && gameManager.usesRuntimeBootstrap()
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         overlayManager?.let { manager ->
             if (manager.handleKeyEvent(event.keyCode, event.action)) {
@@ -132,6 +144,7 @@ class MinecraftActivity : MainActivity() {
 
     override fun onDestroy() {
         MinecraftActivityState.onDestroyed()
+        com.origin.launcher.dialogs.WorldEdit.stop()
         stopInbuiltModServices()
         super.onDestroy()
 
@@ -239,3 +252,5 @@ class MinecraftActivity : MainActivity() {
         private const val TAG = "MinecraftActivity"
     }
 }
+
+class ModernMinecraftActivity : MinecraftActivity()

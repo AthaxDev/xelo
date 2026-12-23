@@ -83,6 +83,7 @@ repositories {
         }
     
         pickFirst '**/libc++_shared.so'
+        pickFirst '**/libHttpClient.Android.so'
         pickFirst '**/libjnidispatch.so'
         pickFirst '**/libxcrash.so'
         pickFirst '**/libxcrash_dumper.so'
@@ -101,6 +102,7 @@ repositories {
 
 dependencies {
     implementation project(':minecraft')
+    implementation 'com.google.android.gms:play-services-games-v2:21.0.0'
     implementation project(':minecraft-msftauth')
     implementation libs.androidx.preference.ktx
     implementation libs.androidx.games.activity

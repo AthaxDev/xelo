@@ -45,6 +45,9 @@ public class InbuiltOverlayManager {
     private FpsDisplayOverlay fpsDisplayOverlay;
     private CpsDisplayOverlay cpsDisplayOverlay;
     private ModMenuOverlay modMenuOverlay;
+    private WorldEditActionOverlay worldEditFillOverlay;
+    private WorldEditActionOverlay worldEditDeleteOverlay;
+    private boolean modMenuOpen = false;
 
     public InbuiltOverlayManager(Activity activity) {
         this.activity = activity;
@@ -114,6 +117,10 @@ public class InbuiltOverlayManager {
     }
 
     public void showEnabledOverlays() {
+        if (modMenuOpen) {
+            hideAllOverlays();
+            return;
+        }
         for (Object overlay : new ArrayList<>(overlays)) {
             if (overlay instanceof BaseOverlayButton) {
                 ((BaseOverlayButton) overlay).hide();
@@ -251,6 +258,23 @@ if (modManager.isModAdded(ModIds.HOTBAR_NINE)) {
             overlays.add(cpsDisplayOverlay);
             nextY += SPACING;
         }
+        if (com.origin.launcher.dialogs.WorldEdit.active()) {
+            int[] fillPos = getStartPosition("worldedit_fill", START_X, nextY);
+            if (worldEditFillOverlay == null) {
+                worldEditFillOverlay = new WorldEditActionOverlay(activity, "worldedit_fill", "Fill", 1);
+            }
+            worldEditFillOverlay.showImmediate(fillPos[0], fillPos[1]);
+            overlays.add(worldEditFillOverlay);
+            nextY += SPACING;
+
+            int[] deletePos = getStartPosition("worldedit_delete", START_X, nextY);
+            if (worldEditDeleteOverlay == null) {
+                worldEditDeleteOverlay = new WorldEditActionOverlay(activity, "worldedit_delete", "Delete", 2);
+            }
+            worldEditDeleteOverlay.showImmediate(deletePos[0], deletePos[1]);
+            overlays.add(worldEditDeleteOverlay);
+            nextY += SPACING;
+        }
     }
 
     public void hideAllOverlays() {
@@ -287,6 +311,16 @@ if (modManager.isModAdded(ModIds.HOTBAR_NINE)) {
     }
 
     public void refreshPositions() {
+        showEnabledOverlays();
+    }
+
+    public void hideForModMenu() {
+        modMenuOpen = true;
+        hideAllOverlays();
+    }
+
+    public void showAfterModMenu() {
+        modMenuOpen = false;
         showEnabledOverlays();
     }
 

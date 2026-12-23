@@ -45,7 +45,7 @@ public class BrowserSelector {
             boolean customTabsAllowed = false;
             String reason;
 
-            if (inProcRequested) {
+            if (true || inProcRequested) {
                 reason = "inProcRequested";
             } else if (browserInfoImpliesNoUserDefault(userDefault)) {
                 reason = "noDefault";

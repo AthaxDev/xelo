@@ -35,19 +35,25 @@ class GamePackageManager private constructor(private val context: Context, priva
         "libminecraftpe.so",
     )
 
+    // These libraries have no C++ dependency and can be registered before linking the game.
+    private val modernGameLibs = arrayOf("libfmod.so", "libPlayFabMultiplayer.so",
+        "libMediaDecoders_Android.so", "libminecraftpe.so")
+
+    fun usesRuntimeBootstrap() = version?.versionCode == "1.26.70.3"
+
     private val systemLoadedLibs = arrayOf(
         "libpairipcore.so",
         "libPlayFabMultiplayer.so",
         "libmaesdk.so",
         "libfmod.so",
-        "libmtbinloader2.so",
     )
 
     init {
-        val packageName = detectGamePackage() ?: throw IllegalStateException("Minecraft not found")
+        val packageName = version?.packageName?.takeIf { it in knownPackages && isPackageInstalled(it) }
+            ?: detectGamePackage() ?: throw IllegalStateException("Minecraft not found")
         packageContext = context.createPackageContext(
             packageName,
-            Context.CONTEXT_IGNORE_SECURITY or Context.CONTEXT_INCLUDE_CODE
+            0
         )
 
         if (version != null && !version.isInstalled) {
@@ -55,7 +61,15 @@ class GamePackageManager private constructor(private val context: Context, priva
             nativeLibDir = applicationInfo.nativeLibraryDir
         } else {
             applicationInfo = packageContext.applicationInfo
-            nativeLibDir = resolveNativeLibDir()
+            nativeLibDir = if (usesRuntimeBootstrap()) {
+                val installedDir = File(applicationInfo.nativeLibraryDir)
+                if (modernGameLibs.all { File(installedDir, it).isFile }) {
+                    installedDir.absolutePath
+                } else {
+                    val info = context.packageManager.getPackageInfo(packageName, 0)
+                    File(context.codeCacheDir, "minecraft/$packageName/${info.lastUpdateTime}/${getDeviceAbi()}").absolutePath
+                }
+            } else resolveNativeLibDir()
         }
 
         extractLibraries()
@@ -97,6 +111,8 @@ class GamePackageManager private constructor(private val context: Context, priva
 
     private fun extractLibraries() {
         val outputDir = File(nativeLibDir)
+        if (usesRuntimeBootstrap() && outputDir == File(packageContext.applicationInfo.nativeLibraryDir)
+            && modernGameLibs.all { File(outputDir, it).isFile }) return
         if (!outputDir.exists()) {
             outputDir.mkdirs()
         }
@@ -139,12 +155,13 @@ class GamePackageManager private constructor(private val context: Context, priva
 
     private fun copyFromNativeDir(sourceDir: String, destDir: File) {
         val source = File(sourceDir)
+        if (source.canonicalFile == destDir.canonicalFile) return
         if (!source.exists()) {
             Log.w(TAG, "Source native library directory does not exist: $sourceDir")
             return
         }
 
-        requiredLibs.forEach { lib ->
+        (if (usesRuntimeBootstrap()) modernGameLibs else requiredLibs).forEach { lib ->
             val srcFile = File(source, lib)
             val dstFile = File(destDir, lib)
             if (srcFile.exists() && srcFile.length() > 0) {
@@ -168,14 +185,12 @@ class GamePackageManager private constructor(private val context: Context, priva
             Log.w(TAG, "APK file does not exist: $apkPath")
             return
         }
-        if (!apkPath.contains("arm") && !apkPath.contains("x86") && !apkPath.contains("base.apk")) {
-            return
-        }
+
 
         try {
             ZipFile(apkPath).use { zip ->
                 val abiPath = "lib/$abi"
-                requiredLibs.forEach { lib ->
+                (if (usesRuntimeBootstrap()) modernGameLibs else requiredLibs).forEach { lib ->
                     val entry = zip.getEntry("$abiPath/$lib")
                     if (entry == null) {
                         return@forEach
@@ -184,10 +199,16 @@ class GamePackageManager private constructor(private val context: Context, priva
                     if (output.exists() && output.length() > 0) {
                         return@forEach
                     }
-                    zip.getInputStream(entry).use { input ->
-                        FileOutputStream(output).use { out ->
-                            input.copyTo(out)
+                    val temporary = File.createTempFile(lib, ".tmp", outputDir)
+                    try {
+                        zip.getInputStream(entry).use { input ->
+                            temporary.outputStream().use { out -> input.copyTo(out) }
                         }
+                        check(temporary.length() == entry.size && temporary.renameTo(output)) {
+                            "Failed to extract $lib"
+                        }
+                    } finally {
+                        temporary.delete()
                     }
                     output.setReadable(true)
                     output.setExecutable(true)
@@ -199,7 +220,7 @@ class GamePackageManager private constructor(private val context: Context, priva
     }
 
     private fun verifyLibraries(dir: File) {
-        val missing = requiredLibs.filterNot {
+        val missing = (if (usesRuntimeBootstrap()) modernGameLibs else requiredLibs).filterNot {
             File(dir, it).let { f -> f.exists() && f.length() > 0 }
         }
         if (missing.isNotEmpty()) {
@@ -222,7 +243,7 @@ class GamePackageManager private constructor(private val context: Context, priva
         val assets = AssetManager::class.java.newInstance()
         val addAssetPathMethod = AssetManager::class.java.getMethod("addAssetPath", String::class.java)
 
-        val paths = mutableListOf<String>()
+        val paths = linkedSetOf<String>()
 
         if (version != null && !version.isInstalled) {
             val baseApk = File(applicationInfo.sourceDir)
@@ -241,6 +262,7 @@ class GamePackageManager private constructor(private val context: Context, priva
             }
         } else {
             paths.add(packageContext.packageResourcePath)
+            applicationInfo.splitSourceDirs?.let { paths.addAll(it) }
             val splitPath = packageContext.packageResourcePath.replace("base.apk", "split_install_pack.apk")
             if (File(splitPath).exists()) paths.add(splitPath)
         }
@@ -308,6 +330,25 @@ class GamePackageManager private constructor(private val context: Context, priva
                 Log.e(TAG, "Failed to load required library $libName")
             }
         }
+    }
+
+    private external fun linkRuntime(libraryPath: String)
+
+    fun loadModernRuntime() {
+        System.loadLibrary("runtimebootstrap")
+        // Load libMallocRedirect.so globally before any library that pulls in libc++_shared.so
+        // (such as libPlayFabMultiplayer.so -> libHttpClient.Android.so -> libc++_shared.so),
+        // so all C++ allocations and deallocations use the same allocator.
+        linkRuntime("libMallocRedirect.so")
+        for (lib in modernGameLibs.dropLast(1)) {
+            System.load(File(nativeLibDir, lib).absolutePath)
+        }
+        val minecraftPath = File(nativeLibDir, "libminecraftpe.so").absolutePath
+        linkRuntime(minecraftPath)
+        // Run JNI_OnLoad on the same instances selected by the Android linker.
+        System.loadLibrary("HttpClient.Android")
+        System.loadLibrary("maesdk")
+        System.load(minecraftPath)
     }
 
     fun getAssets(): AssetManager = assetManager

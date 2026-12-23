@@ -10,7 +10,6 @@ import android.widget.ImageButton;
 
 import com.origin.launcher.R;
 import com.origin.launcher.Launcher.inbuilt.model.ModIds;
-import com.origin.launcher.Launcher.inbuilt.XeloOverlay.nativemod.XeloCore;
 import com.origin.launcher.Launcher.inbuilt.XeloOverlay.nativemod.ZoomMod;
 import com.origin.launcher.Launcher.inbuilt.manager.InbuiltModManager;
 import com.origin.launcher.dialogs.ButtonStyleDialog;
@@ -40,7 +39,7 @@ public class ZoomOverlay extends BaseOverlayButton {
     private final Runnable worldPoller = new Runnable() {
         @Override
         public void run() {
-            boolean inWorld = XeloCore.isHudClear();
+            boolean inWorld = isHudClear();
             if (inWorld != lastInWorldState) {
                 lastInWorldState = inWorld;
                 if (inWorld) {
@@ -171,7 +170,7 @@ public class ZoomOverlay extends BaseOverlayButton {
     protected void onOverlayViewCreated(ImageButton btn) {
         applyIconPadding(btn);
         handler.removeCallbacks(worldPoller);
-        lastInWorldState = XeloCore.isHudClear();
+        lastInWorldState = isHudClear();
         if (!lastInWorldState) {
             hideOutOfWorld();
         }

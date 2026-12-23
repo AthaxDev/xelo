@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="VcsDirectoryMappings">
+    <mapping directory="" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/Preloader" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/libHttpClient" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/libHttpClient/External/asio" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/libHttpClient/External/curl" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/libHttpClient/External/openssl" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/libHttpClient/External/openssl/boringssl" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/libHttpClient/External/openssl/krb5" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/libHttpClient/External/openssl/pyca-cryptography" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/libHttpClient/External/websocketpp" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/libHttpClient/External/zlib" vcs="Git" />
+    <mapping directory="$PROJECT_DIR$/app/src/main/cpp/libHttpClient/Samples/Kits/DirectXTK" vcs="Git" />
+  </component>
+</project>

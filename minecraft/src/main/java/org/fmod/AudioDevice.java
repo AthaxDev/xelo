@@ -1,5 +1,6 @@
 package org.fmod;
 
+import android.media.AudioFormat;
 import android.media.AudioTrack;
 import android.util.Log;
 
@@ -8,15 +9,15 @@ public class AudioDevice {
 
     private int fetchChannelConfigFromCount(int i) {
         if (i == 1) {
-            return 2;
+            return AudioFormat.CHANNEL_OUT_MONO;
         }
         if (i == 2) {
-            return 3;
+            return AudioFormat.CHANNEL_OUT_STEREO;
         }
         if (i == 6) {
-            return 252;
+            return AudioFormat.CHANNEL_OUT_5POINT1;
         }
-        return i == 8 ? 6396 : 0;
+        return i == 8 ? AudioFormat.CHANNEL_OUT_7POINT1_SURROUND : 0;
     }
 
     public boolean init(int i, int i2, int i3, int i4) {

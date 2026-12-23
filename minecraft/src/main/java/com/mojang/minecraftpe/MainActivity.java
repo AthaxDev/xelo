@@ -257,6 +257,11 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
     native long nativeInitializeXboxLive(long xalInitArgs, long xblInitArgs);
 
     public native boolean nativeKeyHandler(final int keycode, final int action);
+    public native boolean nativeKeyHandler(final int keycode, final int action, final int source);
+
+    public boolean usesModernGameRuntime() {
+        return false;
+    }
 
     native void nativeOnDestroy();
 
@@ -349,6 +354,23 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         clipboardManager.setPrimaryClip(ClipData.newPlainText("Clipdata", value));
     }
 
+    public String getClipboardText() {
+        try {
+            if (clipboardManager != null && clipboardManager.hasPrimaryClip()) {
+                ClipData clip = clipboardManager.getPrimaryClip();
+                if (clip != null && clip.getItemCount() > 0) {
+                    CharSequence text = clip.getItemAt(0).coerceToText(this);
+                    if (text != null) {
+                        return text.toString();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            Log.e("MCPE", "Failed to get clipboard text", e);
+        }
+        return "";
+    }
+
     public float getKeyboardHeight() {
         return keyboardHeight;
     }
@@ -418,6 +440,31 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         return new CrashManager();
     }
 
+    public void installJavaExceptionHandler(boolean useSentry, SentryBuildConfig config) {
+        // LauncherApplication owns the process-wide Java crash handler.
+    }
+
+    public boolean hasLaunchOptionsFile() {
+        return !android.text.TextUtils.isEmpty(getIntent().getStringExtra("SET_OPTIONS_FILE"));
+    }
+
+    public boolean hasSystemFeature(String featureName) {
+        return getPackageManager().hasSystemFeature(featureName);
+    }
+
+    private final GameSurfaceSize reportedSurfaceSize = new GameSurfaceSize();
+
+    private void reportSurfaceSize(int width, int height) {
+        if (reportedSurfaceSize.changed(width, height, keyboardHeight)) {
+            try {
+                nativeResize(width, height);
+            } catch (RuntimeException | LinkageError failure) {
+                reportedSurfaceSize.reset();
+                throw failure;
+            }
+        }
+    }
+
     public void initializeCrashManager() {
     }
 
@@ -426,6 +473,7 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
     public void onCreate(Bundle savedInstanceState) {
         mMainThread = Thread.currentThread();
         SplashScreen.installSplashScreen(this);
+        FMOD.init(this);
         super.onCreate(savedInstanceState);
         if (getResources() == null) {
             Process.killProcess(Process.myPid());
@@ -447,7 +495,6 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         }
         platform = Platform.createPlatform(true);
         setVolumeControlStream(3);
-        FMOD.init(this);
         headsetConnectionReceiver = new HeadsetConnectionReceiver();
         mNetworkMonitor = new NetworkMonitor(getApplicationContext());
         platform.onAppStart(getWindow().getDecorView());
@@ -464,7 +511,7 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
         findViewById(android.R.id.content).getRootView().addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
             @Override
             public void onLayoutChange(View v, int left, int top, int right, int bottom, int oldLeft, int oldTop, int oldRight, int oldBottom) {
-                nativeResize(right - left, bottom - top);
+                reportSurfaceSize(right - left, bottom - top);
             }
         });
 
@@ -477,7 +524,7 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
                 keyboardHeight = (view.getHeight() - rect.height());
 
                 try {
-                    nativeResize(view.getWidth(), view.getHeight());
+                    reportSurfaceSize(view.getWidth(), view.getHeight());
                 } catch (UnsatisfiedLinkError ignored) {
                 }
             }
@@ -607,7 +654,8 @@ public class MainActivity extends GameActivity implements View.OnKeyListener, Fi
 
     @Override
     public boolean dispatchKeyEvent(@NonNull KeyEvent event) {
-        if (nativeKeyHandler(event.getKeyCode(), event.getAction())) {
+        if (usesModernGameRuntime() ? nativeKeyHandler(event.getKeyCode(), event.getAction(), event.getSource())
+                : nativeKeyHandler(event.getKeyCode(), event.getAction())) {
             return true;
         }
         return super.dispatchKeyEvent(event);

@@ -21,6 +21,8 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.ImageButton;
 
+import com.mojang.minecraftpe.MainActivity;
+import com.origin.launcher.Launcher.inbuilt.XeloOverlay.nativemod.XeloCore;
 import com.origin.launcher.R;
 import com.origin.launcher.dialogs.ButtonStyleDialog;
 import com.origin.launcher.manager.ThemeManager;
@@ -49,6 +51,22 @@ public abstract class BaseOverlayButton {
         this.activity = activity;
         this.windowManager = (WindowManager) activity.getSystemService(Context.WINDOW_SERVICE);
         InbuiltModSizeStore.getInstance().init(activity.getApplicationContext());
+    }
+
+    protected boolean isHudClear() {
+        if (activity instanceof MainActivity game && game.usesModernGameRuntime()) {
+            return "hud_screen".equals(game.MC_GetActiveScreen());
+        }
+        return XeloCore.isHudClear();
+    }
+
+    protected boolean isPauseVisible() {
+        if (activity instanceof MainActivity game && game.usesModernGameRuntime()) {
+            String screen = game.MC_GetActiveScreen();
+            // Retail builds can omit the active screen name. Keep the menu accessible.
+            return screen == null || screen.isEmpty() || "pause_screen".equals(screen);
+        }
+        return XeloCore.isPauseVisible();
     }
 
     protected int getButtonSizePx() {

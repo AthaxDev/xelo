@@ -9,7 +9,6 @@ import android.widget.ImageButton;
 
 import com.origin.launcher.R;
 import com.origin.launcher.Launcher.inbuilt.model.ModIds;
-import com.origin.launcher.Launcher.inbuilt.XeloOverlay.nativemod.XeloCore;
 
 public class HotbarThreeOverlay extends BaseOverlayButton {
 
@@ -20,7 +19,7 @@ public class HotbarThreeOverlay extends BaseOverlayButton {
     private final Runnable worldPoller = new Runnable() {
         @Override
         public void run() {
-            boolean inWorld = XeloCore.isHudClear();
+            boolean inWorld = isHudClear();
             if (inWorld != lastInWorldState) {
                 lastInWorldState = inWorld;
                 if (inWorld) {
@@ -50,7 +49,7 @@ public class HotbarThreeOverlay extends BaseOverlayButton {
     @Override
     protected void onOverlayViewCreated(ImageButton btn) {
         handler.removeCallbacks(worldPoller);
-        lastInWorldState = XeloCore.isHudClear();
+        lastInWorldState = isHudClear();
         if (!lastInWorldState) {
             hideOutOfWorld();
         }

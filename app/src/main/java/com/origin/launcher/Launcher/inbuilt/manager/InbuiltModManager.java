@@ -70,96 +70,6 @@ public class InbuiltModManager {
                 false,
                 addedMods.contains(ModIds.MOD_MENU)
         ));
-        mods.add(new InbuiltMod(
-                ModIds.QUICK_DROP,
-                context.getString(R.string.inbuilt_mod_quick_drop),
-                context.getString(R.string.inbuilt_mod_quick_drop_desc),
-                false,
-                addedMods.contains(ModIds.QUICK_DROP)
-        ));
-        mods.add(new InbuiltMod(
-                ModIds.CAMERA_PERSPECTIVE,
-                context.getString(R.string.inbuilt_mod_camera),
-                context.getString(R.string.inbuilt_mod_camera_desc),
-                false,
-                addedMods.contains(ModIds.CAMERA_PERSPECTIVE)
-        ));
-        mods.add(new InbuiltMod(
-                ModIds.TOGGLE_HUD,
-                context.getString(R.string.inbuilt_mod_hud),
-                context.getString(R.string.inbuilt_mod_hud_desc),
-                false,
-                addedMods.contains(ModIds.TOGGLE_HUD)
-        ));
-        mods.add(new InbuiltMod(
-                ModIds.HOTBAR_ONE,
-                context.getString(R.string.inbuilt_mod_hotbarone),
-                context.getString(R.string.inbuilt_mod_hotbarone_desc),
-                false,
-                addedMods.contains(ModIds.HOTBAR_ONE)
-        ));
-        mods.add(new InbuiltMod(ModIds.HOTBAR_TWO,
-                context.getString(R.string.inbuilt_mod_hotbartwo),
-                context.getString(R.string.inbuilt_mod_hotbartwo_desc),
-                false, addedMods.contains(ModIds.HOTBAR_TWO)));
-        
-        mods.add(new InbuiltMod(ModIds.HOTBAR_THREE,
-                context.getString(R.string.inbuilt_mod_hotbarthree),
-                context.getString(R.string.inbuilt_mod_hotbarthree_desc),
-                false, addedMods.contains(ModIds.HOTBAR_THREE)));
-        
-        mods.add(new InbuiltMod(ModIds.HOTBAR_FOUR,
-                context.getString(R.string.inbuilt_mod_hotbarfour),
-                context.getString(R.string.inbuilt_mod_hotbarfour_desc),
-                false, addedMods.contains(ModIds.HOTBAR_FOUR)));
-        
-        mods.add(new InbuiltMod(ModIds.HOTBAR_FIVE,
-                context.getString(R.string.inbuilt_mod_hotbarfive),
-                context.getString(R.string.inbuilt_mod_hotbarfive_desc),
-                false, addedMods.contains(ModIds.HOTBAR_FIVE)));
-        
-        mods.add(new InbuiltMod(ModIds.HOTBAR_SIX,
-                context.getString(R.string.inbuilt_mod_hotbarsix),
-                context.getString(R.string.inbuilt_mod_hotbarsix_desc),
-                false, addedMods.contains(ModIds.HOTBAR_SIX)));
-        
-        mods.add(new InbuiltMod(ModIds.HOTBAR_SEVEN,
-                context.getString(R.string.inbuilt_mod_hotbarseven),
-                context.getString(R.string.inbuilt_mod_hotbarseven_desc),
-                false, addedMods.contains(ModIds.HOTBAR_SEVEN)));
-        
-        mods.add(new InbuiltMod(ModIds.HOTBAR_EIGHT,
-                context.getString(R.string.inbuilt_mod_hotbareight),
-                context.getString(R.string.inbuilt_mod_hotbareight_desc),
-                false, addedMods.contains(ModIds.HOTBAR_EIGHT)));
-        
-        mods.add(new InbuiltMod(ModIds.HOTBAR_NINE,
-                context.getString(R.string.inbuilt_mod_hotbarnine),
-                context.getString(R.string.inbuilt_mod_hotbarnine_desc),
-                false, addedMods.contains(ModIds.HOTBAR_NINE)));
-        mods.add(new InbuiltMod(
-                ModIds.AUTO_SPRINT,
-                context.getString(R.string.inbuilt_mod_autosprint),
-                context.getString(R.string.inbuilt_mod_autosprint_desc),
-                true,
-                addedMods.contains(ModIds.AUTO_SPRINT)
-        ));
-        mods.add(new InbuiltMod(ModIds.ZOOM,
-                context.getString(R.string.inbuilt_mod_zoom),
-                context.getString(R.string.inbuilt_mod_zoom_desc), false, addedMods.contains(ModIds.ZOOM)));
-        mods.add(new InbuiltMod(ModIds.FPS_DISPLAY,
-                context.getString(R.string.inbuilt_mod_fps_display),
-                context.getString(R.string.inbuilt_mod_fps_display_desc), false, addedMods.contains(ModIds.FPS_DISPLAY)));
-        mods.add(new InbuiltMod(ModIds.CPS_DISPLAY,
-                context.getString(R.string.inbuilt_mod_cps_display),
-                context.getString(R.string.inbuilt_mod_cps_display_desc), false, addedMods.contains(ModIds.CPS_DISPLAY)));
-        mods.add(new InbuiltMod(
-                ModIds.THIRD_PERSON_NAMETAG,
-                context.getString(R.string.inbuilt_mod_nametag),
-                context.getString(R.string.inbuilt_mod_nametag_desc),
-                false,
-                addedMods.contains(ModIds.THIRD_PERSON_NAMETAG)
-        ));
         return mods;
     }
 
@@ -196,17 +106,15 @@ public class InbuiltModManager {
     }
 
     public void applyAllPatches() {
-        if (addedMods.contains(ModIds.THIRD_PERSON_NAMETAG)) {
-            NameTagMod.patch();
-        }
+        // Native overlay patches are disabled in this stability build.
     }
 
     public void removeAllPatches() {
-        NameTagMod.unpatch();
+        // Do not load the native patch library during game shutdown.
     }
 
     public boolean isModAdded(String modId) {
-        return addedMods.contains(modId);
+        return ModIds.MOD_MENU.equals(modId) && addedMods.contains(modId);
     }
 
     public int getAutoSprintKey() {

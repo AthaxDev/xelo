@@ -1,0 +1,1 @@
+/Users/user/StudioProjects/Xelo-Client/app/build/intermediates/cxx/Debug/1y57681b/obj/arm64-v8a
