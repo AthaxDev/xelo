@@ -1,6 +1,8 @@
 //
 // Created by mrjar on 10/10/2025.
 //
+
+// update signature to 26.7x
 #include "mem.h"
 #include "memscan.h"
 #include "inlinehook.h"
@@ -64,38 +66,15 @@ extern "C" NOEXPORT void patch_libs() {
 #ifdef __aarch64__
 
     sigscan_handle *scanner = sigscan_setup(
-        "?? ?? ?? 96 ?? ?? ?? 91 ?? ?? ?? 52 ?? ?? ?? 94 ?? ?? ?? F9 ?? ?? ?? F9",
+        "? ? ? D1 ? ? ? A9 ? ? ? A9 ? ? ? A9 ? ? ? A9 ? ? ? A9 ? ? ? A9 ? ? ? 91 ? ? ? D5 ? ? ? D0 ? ? ? AA ? ? ? F9 ? ? ? AA ? ? ? AA ? ? ? F8",
         "libminecraftpe.so", GPWN_SIGSCAN_XMEM);
-
-
-    if(!scanner) {
-        scanner = sigscan_setup(
-            "?? ?? ?? 97 E0 03 14 AA ?? ?? ?? 95 ?? ?? ?? F9 ?? ?? ?? 94",
-            "libminecraftpe.so", GPWN_SIGSCAN_XMEM);
-    }
 
     if(!scanner) return;
 
     void *code_addr = get_sigscan_result(scanner);
     if(code_addr != (void*) -1) {
-
-        const uint32_t bl_insn = *reinterpret_cast<const uint32_t*>(code_addr);
-
-
-        if ((bl_insn & 0xFC000000) == 0x94000000) {
-            const uint32_t imm26 = bl_insn & 0x03FFFFFF;
-            int32_t signed_imm26 = static_cast<int32_t>(imm26);
-
-
-            if (signed_imm26 & (1 << 25)) {
-                signed_imm26 -= (1 << 26);
-            }
-
-            uintptr_t funcz = reinterpret_cast<uintptr_t>(code_addr) + (signed_imm26 << 2);
-
-            hook_addr((void*)funcz, (void*) hooked_funcz,
-                (void**) &original_funcz, GPWN_AARCH64_MICROHOOK);
-        }
+        hook_addr(code_addr, (void*) hooked_funcz,
+            (void**) &original_funcz, GPWN_AARCH64_MICROHOOK);
     }
     sigscan_cleanup(scanner);
 #endif
