@@ -1,3 +1,0 @@
-/Users/user/StudioProjects/Xelo-Client/app/.cxx/Debug/1y57681b/arm64-v8a/_deps/nlohmann_json-subbuild/CMakeFiles/nlohmann_json-populate.dir
-/Users/user/StudioProjects/Xelo-Client/app/.cxx/Debug/1y57681b/arm64-v8a/_deps/nlohmann_json-subbuild/CMakeFiles/edit_cache.dir
-/Users/user/StudioProjects/Xelo-Client/app/.cxx/Debug/1y57681b/arm64-v8a/_deps/nlohmann_json-subbuild/CMakeFiles/rebuild_cache.dir
